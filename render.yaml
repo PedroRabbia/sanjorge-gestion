@@ -1,24 +1,34 @@
-# Despliegue en Render (https://render.com): web + PostgreSQL administrado con backups diarios.
+# Despliegue en Render (https://render.com) desde "New > Blueprint".
+#
+# Esta configuración es para PROBAR el sistema gratis, con datos ficticios (SEED_DEMO=1).
+# Al crear el Blueprint, Render pide DEMO_PASSWORD: es la contraseña de los usuarios demo.
+#
+# Para PRODUCCIÓN: cambiar los planes a pagos (web: starter, base: basic-256mb, con backups),
+# borrar SEED_DEMO y DEMO_PASSWORD y definir ADMIN_INITIAL_USERNAME / ADMIN_INITIAL_PASSWORD.
+# Nota: la base gratuita de Render vence a los 30 días.
 services:
   - type: web
     name: sanjorge-gestion
     runtime: node
-    plan: starter
-    region: oregon
-    buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy
-    startCommand: npm start
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    # Aplica migraciones y la carga inicial (idempotente) antes de arrancar.
+    startCommand: npx prisma migrate deploy && npm run db:seed && npm start
     healthCheckPath: /login
     envVars:
       - key: NODE_ENV
         value: production
       - key: SESSION_HOURS
         value: "12"
+      - key: SEED_DEMO
+        value: "1"
+      - key: DEMO_PASSWORD
+        sync: false
       - key: DATABASE_URL
         fromDatabase:
           name: sanjorge-db
           property: connectionString
 databases:
   - name: sanjorge-db
-    plan: basic-256mb
-    region: oregon
+    plan: free
     databaseName: sanjorge

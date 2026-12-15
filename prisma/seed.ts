@@ -38,7 +38,7 @@ async function main() {
   }
 
   // ---------------- DATOS DE DEMOSTRACIÓN (ficticios) ----------------
-  const clave = process.env.DEMO_PASSWORD ?? "demo1234";
+  const clave = process.env.DEMO_PASSWORD || "demo1234";
   await usuario("admin", "Administrador (demo)", "ADMIN", clave, false);
   await usuario("vendedor1", "Vendedor Uno (demo)", "VENDEDOR", clave, false);
   await usuario("vendedor2", "Vendedor Dos (demo)", "VENDEDOR", clave, false);
@@ -68,7 +68,7 @@ async function main() {
     const codigo = `P${String(i + 1).padStart(3, "0")}`;
     await prisma.producto.upsert({ where: { codigo }, update: {}, create: { codigo, nombre, unidad: "unidad" } });
   }
-  console.log(`Datos DEMO cargados. Usuarios: admin, vendedor1-3, sonia, repartidor1-2 · contraseña: ${clave}`);
+  console.log(`Datos DEMO cargados. Usuarios: admin, vendedor1-3, sonia, repartidor1-2`);
 }
 
 main()

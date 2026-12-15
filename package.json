@@ -15,7 +15,8 @@
     "db:backup": "tsx scripts/backup.ts",
     "postinstall": "prisma generate",
     "test": "tsx --test tests/unit.test.ts tests/integracion.test.ts",
-    "test:unit": "tsx --test tests/unit.test.ts"
+    "test:unit": "tsx --test tests/unit.test.ts",
+    "vercel-build": "prisma generate && tsx scripts/preparar-db.ts && next build"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

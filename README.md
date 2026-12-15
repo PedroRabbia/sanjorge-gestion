@@ -61,10 +61,13 @@ El sistema no depende de ninguna PC encendida: corre en un servidor en la nube c
    ```
 4. Ingresar con ese usuario, cambiar la contraseña, y cargar zonas, clientes, productos y usuarios desde el menú de administración.
 
-### Opción B: Vercel + Neon/Supabase
-1. Crear una base PostgreSQL en Neon o Supabase y copiar la cadena de conexión.
-2. Importar el repo en Vercel, definir `DATABASE_URL` y `SESSION_HOURS` en *Environment Variables*.
-3. Desde una PC con el repo: `DATABASE_URL=... npx prisma migrate deploy` y luego el seed del administrador como en la opción A.
+### Opción B: Vercel + Neon (recomendada)
+1. En vercel.com: *Add New → Project*, importar `sanjorge-gestion` y desplegar.
+2. En el proyecto: *Storage → Create Database → Neon* y conectarla al proyecto (agrega `DATABASE_URL` y `DATABASE_URL_UNPOOLED`).
+3. En *Settings → Environment Variables* agregar:
+   - Para probar: `SEED_DEMO=1` y `DEMO_PASSWORD=<una contraseña>` (crea usuarios y datos ficticios).
+   - Para producción: `ADMIN_INITIAL_USERNAME` y `ADMIN_INITIAL_PASSWORD` (sólo crea el administrador). Sin `SEED_DEMO`.
+4. *Deployments → Redeploy*. El script `vercel-build` aplica las migraciones y la carga inicial automáticamente.
 
 ## Copias de seguridad
 

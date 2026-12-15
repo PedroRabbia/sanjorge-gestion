@@ -1,0 +1,24 @@
+# Despliegue en Render (https://render.com): web + PostgreSQL administrado con backups diarios.
+services:
+  - type: web
+    name: sanjorge-gestion
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_HOURS
+        value: "12"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sanjorge-db
+          property: connectionString
+databases:
+  - name: sanjorge-db
+    plan: basic-256mb
+    region: oregon
+    databaseName: sanjorge

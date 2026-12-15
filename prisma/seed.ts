@@ -18,8 +18,12 @@ async function usuario(username: string, nombre: string, rol: Rol, clave: string
   });
 }
 
+/** Zonas reales de la distribuidora (informadas por el dueño). */
+const ZONAS_REALES = ["RÍO TERCERO", "MARCOS JUÁREZ"];
+
 async function main() {
   const demo = process.env.SEED_DEMO === "1";
+  for (const nombre of ZONAS_REALES) await prisma.zona.upsert({ where: { nombre }, update: {}, create: { nombre } });
 
   if (!demo) {
     const username = (process.env.ADMIN_INITIAL_USERNAME ?? "admin").toLowerCase();
@@ -28,6 +32,7 @@ async function main() {
       throw new Error("Definí ADMIN_INITIAL_PASSWORD (mín. 8 caracteres, letras y números) para crear el administrador inicial.");
     }
     const admin = await usuario(username, "Administrador", "ADMIN", clave, true);
+    console.log(`Zonas: ${ZONAS_REALES.join(", ")}`);
     console.log(`Administrador inicial listo: ${admin.username} (deberá cambiar la contraseña al ingresar).`);
     return;
   }
@@ -42,7 +47,7 @@ async function main() {
   await usuario("repartidor1", "Repartidor Uno (demo)", "REPARTIDOR", clave, false);
   await usuario("repartidor2", "Repartidor Dos (demo)", "REPARTIDOR", clave, false);
 
-  const zonas = ["RÍO TERCERO", "ZONA DEMO NORTE", "ZONA DEMO SUR"];
+  const zonas = ZONAS_REALES;
   const zonaIds: number[] = [];
   for (const nombre of zonas) zonaIds.push((await prisma.zona.upsert({ where: { nombre }, update: {}, create: { nombre } })).id);
 
